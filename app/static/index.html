@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>State Sales Forecasting Platform</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="hero">
+        <nav class="nav" aria-label="Dashboard sections">
+          <a href="#overview">Overview</a>
+          <a href="#pipeline">Pipeline</a>
+          <a href="#models">Models</a>
+          <a href="#api">API</a>
+          <a class="docs-link" href="/docs">Swagger</a>
+        </nav>
+
+        <section class="hero-grid" id="overview">
+          <div class="hero-copy">
+            <p class="eyebrow">Production-ready forecasting service</p>
+            <h1>State Sales Forecasting Platform</h1>
+            <p class="lead">
+              A backend-style forecasting system that trains multiple algorithms, selects the strongest model per
+              state, and serves the next 8 weeks of sales predictions through a REST API.
+            </p>
+            <div class="hero-actions" aria-label="Primary actions">
+              <a class="primary-action hero-jump" href="#api">Open Forecast Panel</a>
+              <button id="heroRefreshButton" class="icon-action" type="button" aria-label="Refresh dashboard" title="Refresh">
+                <span aria-hidden="true">R</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="live-card">
+            <div class="live-card-header">
+              <span class="pulse"></span>
+              <span id="serviceLabel">Checking service</span>
+            </div>
+            <div class="forecast-line" aria-hidden="true">
+              <span style="height: 42%"></span>
+              <span style="height: 58%"></span>
+              <span style="height: 51%"></span>
+              <span style="height: 72%"></span>
+              <span style="height: 66%"></span>
+              <span style="height: 80%"></span>
+              <span style="height: 76%"></span>
+              <span style="height: 90%"></span>
+            </div>
+            <dl class="live-stats">
+              <div>
+                <dt>Forecast horizon</dt>
+                <dd>8 weeks</dd>
+              </div>
+              <div>
+                <dt>Best model rule</dt>
+                <dd>Lowest validation RMSE</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+      </header>
+
+      <section class="status-strip" aria-label="System status">
+        <article>
+          <span>API</span>
+          <strong id="apiStatus">Checking</strong>
+        </article>
+        <article>
+          <span>Dataset</span>
+          <strong id="datasetStatus">Loading</strong>
+        </article>
+        <article>
+          <span>Model Registry</span>
+          <strong id="registryStatus">Checking</strong>
+        </article>
+        <article>
+          <span>Latest Artifact</span>
+          <strong id="latestArtifact">-</strong>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <aside class="control-panel" aria-label="Forecast controls">
+          <div class="panel-title">
+            <p class="eyebrow">Demo controls</p>
+            <h2>State Forecast</h2>
+          </div>
+
+          <label class="field">
+            <span>Choose State</span>
+            <select id="stateSelect"></select>
+          </label>
+
+          <div class="button-grid">
+            <button id="predictButton" class="primary-action" type="button">Forecast</button>
+            <button id="trainButton" class="secondary-action" type="button">Train</button>
+          </div>
+
+          <div class="script-card">
+            <span>Talk Track</span>
+            <p>
+              "This service cleans the Excel sales data, trains SARIMA, Prophet, XGBoost, and LSTM candidates,
+              evaluates them on a chronological validation window, then exposes the selected model behind FastAPI."
+            </p>
+          </div>
+
+          <dl class="data-list">
+            <div>
+              <dt>Rows</dt>
+              <dd id="rowsValue">-</dd>
+            </div>
+            <div>
+              <dt>States</dt>
+              <dd id="statesValue">-</dd>
+            </div>
+            <div>
+              <dt>Date Range</dt>
+              <dd id="rangeValue">-</dd>
+            </div>
+            <div>
+              <dt>Best Model Mix</dt>
+              <dd id="modelMixValue">-</dd>
+            </div>
+          </dl>
+        </aside>
+
+        <section class="forecast-panel" id="api">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Live prediction</p>
+              <h2 id="chartTitle">Forecast Output</h2>
+              <p id="chartSubtitle">Select a state and request the saved best model prediction.</p>
+            </div>
+            <span id="selectedModel" class="badge">No model loaded</span>
+          </div>
+          <canvas id="forecastChart" width="960" height="430" aria-label="8 week sales forecast chart"></canvas>
+          <div class="api-response">
+            <div class="api-response-head">
+              <span>POST /predict</span>
+              <span id="apiResponseStatus">Idle</span>
+            </div>
+            <pre id="apiPreview">{"state": "Select a state to preview the REST response"}</pre>
+          </div>
+          <p id="message" class="message" role="status"></p>
+        </section>
+      </section>
+
+      <section class="explain-grid" id="pipeline">
+        <article class="section-panel wide">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Backend workflow</p>
+              <h2>Training Pipeline</h2>
+            </div>
+            <span id="trainedAtBadge" class="badge">Registry pending</span>
+          </div>
+          <div class="pipeline">
+            <div>
+              <span>1</span>
+              <strong>Load Excel</strong>
+              <p>Reads State, Date, and Total sales from the case study workbook.</p>
+            </div>
+            <div>
+              <span>2</span>
+              <strong>Prepare Time Series</strong>
+              <p>Aggregates weekly sales per state and fills missing dates or values.</p>
+            </div>
+            <div>
+              <span>3</span>
+              <strong>Engineer Features</strong>
+              <p>Creates lags, rolling stats, calendar signals, and holiday flags.</p>
+            </div>
+            <div>
+              <span>4</span>
+              <strong>Compare Models</strong>
+              <p>Runs time-aware validation and selects the best model per state.</p>
+            </div>
+            <div>
+              <span>5</span>
+              <strong>Serve API</strong>
+              <p>Loads saved artifacts and returns forecast JSON from FastAPI.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="section-panel">
+          <p class="eyebrow">Feature engineering</p>
+          <h2>Signals Created</h2>
+          <ul class="check-list">
+            <li>Lag features: t-1, t-7, t-30</li>
+            <li>Rolling mean and rolling standard deviation</li>
+            <li>Day of week and month indicators</li>
+            <li>Holiday flag for calendar effects</li>
+            <li>Chronological validation split with no leakage</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="section-panel" id="models">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Model selection</p>
+            <h2>Candidate Comparison</h2>
+          </div>
+          <span id="comparisonStatus" class="badge">Waiting</span>
+        </div>
+        <div class="model-cards">
+          <article>
+            <span>SARIMA</span>
+            <p>Seasonal statistical baseline for trend and weekly seasonality.</p>
+          </article>
+          <article>
+            <span>Prophet</span>
+            <p>Additive trend and seasonality model for business time series.</p>
+          </article>
+          <article>
+            <span>XGBoost</span>
+            <p>Tree model trained on lag, rolling, calendar, and holiday features.</p>
+          </article>
+          <article>
+            <span>LSTM</span>
+            <p>Deep learning sequence model for nonlinear temporal patterns.</p>
+          </article>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>State</th>
+                <th>Best Model</th>
+                <th>RMSE</th>
+                <th>MAE</th>
+                <th>MAPE</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonBody">
+              <tr>
+                <td colspan="5">Model registry metrics will appear here after training completes.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <script src="/static/app.js?v=4"></script>
+  </body>
+</html>

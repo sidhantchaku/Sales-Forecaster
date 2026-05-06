@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.pytest_cache/
+.ruff_cache/
+artifacts/models/*
+artifacts/forecasts/*
+!artifacts/models/.gitkeep
+!artifacts/forecasts/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+outputs/*.log
