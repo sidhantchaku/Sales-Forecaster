@@ -8,6 +8,10 @@ artifacts/models/*
 artifacts/forecasts/*
 !artifacts/models/.gitkeep
 !artifacts/forecasts/.gitkeep
+!artifacts/models/model_registry.json
+!artifacts/forecasts/latest_forecasts.csv
 data/processed/*
 !data/processed/.gitkeep
 outputs/*.log
+
+.vercel

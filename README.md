@@ -2,6 +2,10 @@
 
 Production-ready FastAPI service for forecasting the next 8 weeks of sales for each state from the provided Excel workbook.
 
+## Live Web App
+
+Public Vercel deployment: [https://proj-liard.vercel.app](https://proj-liard.vercel.app)
+
 ## What It Does
 
 - Loads `data/raw/Forecasting Case- Study.xlsx`
